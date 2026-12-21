@@ -74,12 +74,18 @@ jobs:
         IMAGE_TAG: ${{ github.sha }}
       run: |
         (
-          while true; do
-            sleep 30
-            kubectl get pods -A
-            kubectl get pvc -A
-            kubectl get events -A --sort-by=.lastTimestamp
-          done
+          sleep 15
+
+          echo "=== POD STATUS ==="
+          kubectl get pods -A
+      
+          echo "=== MYSQL LOGS ==="
+          kubectl logs -n mysql mysql-0 --tail=30 || true
+          kubectl logs -n mysql mysql-0 --previous --tail=30 || true
+      
+          echo "=== DJANGO LOGS ==="
+          kubectl logs -n todoapp -l app=todoapp --tail=30 || true
+          kubectl logs -n todoapp -l app=todoapp --previous --tail=30 || true
         ) &
         MONITOR_PID=$!
         trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
