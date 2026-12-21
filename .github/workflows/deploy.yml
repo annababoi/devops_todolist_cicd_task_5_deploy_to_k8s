@@ -73,6 +73,16 @@ jobs:
         IMAGE_NAME: ${{ inputs.image-name }}
         IMAGE_TAG: ${{ github.sha }}
       run: |
+        (
+          while true; do
+            sleep 30
+            kubectl get pods -A
+            kubectl get pvc -A
+            kubectl get events -A --sort-by=.lastTimestamp
+          done
+        ) &
+        MONITOR_PID=$!
+        trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
         helm upgrade --install --atomic --timeout 5m todoapp ./todoapp-*.tgz \
             -f "$VALUES_FILE" \
           --set-string mysql.secrets.MYSQL_ROOT_PASSWORD="$MYSQL_ROOT_PASSWORD" \
