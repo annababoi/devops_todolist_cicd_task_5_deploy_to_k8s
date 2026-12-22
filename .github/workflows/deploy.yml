@@ -50,6 +50,7 @@ jobs:
     - name: Select environment values
       env:
         DEPLOY_ENV: ${{ inputs.environment }}
+
       run: |
         if [ "$DEPLOY_ENV" = "staging" ]; then
           echo "VALUES_FILE=./todoapp/values/stg.yaml" >> "$GITHUB_ENV"
@@ -73,12 +74,20 @@ jobs:
         IMAGE_NAME: ${{ inputs.image-name }}
         IMAGE_TAG: ${{ github.sha }}
       run: |
+        for key in MYSQL_ROOT_PASSWORD MYSQL_USER MYSQL_PASSWORD SECRET_KEY DB_NAME DB_USER DB_PASSWORD DB_HOST; do
+          if [ -z "${!key}" ]; then
+            echo "::error::Missing secret: $key"
+            exit 1
+          fi
+        done
+
+        echo "All required secrets are available"
         (
           while true; do
             sleep 15
   
             echo "=== POD STATUS ==="
-            kubectl get pods -A
+            kubectl get pods -A || true
         
             echo "=== MYSQL LOGS ==="
             kubectl logs -n mysql mysql-0 --tail=30 || true
