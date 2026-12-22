@@ -128,6 +128,7 @@ jobs:
   deploy-development:
     needs: ['docker-ci', 'helm-ci']
     uses: ./.github/workflows/deploy.yml
+    secrets: inherit
     with:
       environment: development
       image-name: aniapavliuk9/todolist
@@ -135,6 +136,7 @@ jobs:
   deploy-staging:
     needs: ['deploy-development']
     uses: ./.github/workflows/deploy.yml
+    secrets: inherit
     with:
       environment: staging
       image-name: aniapavliuk9/todolist
