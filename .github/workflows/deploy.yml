@@ -85,14 +85,14 @@ jobs:
         (
           while true; do
             sleep 15
-  
+
             echo "=== POD STATUS ==="
             kubectl get pods -A || true
-        
+
             echo "=== MYSQL LOGS ==="
             kubectl logs -n mysql mysql-0 --tail=30 || true
             kubectl logs -n mysql mysql-0 --previous --tail=30 || true
-        
+
             echo "=== DJANGO LOGS ==="
             kubectl logs -n todoapp -l app=todoapp --tail=30 || true
             kubectl logs -n todoapp -l app=todoapp --previous --tail=30 || true
